@@ -220,3 +220,12 @@ __marimo__/
 .streamlit/secrets.toml
 
 WING_RENDERER.md
+
+
+# Virtual environment and generated data parts
+MLPro/
+data_parts/
+
+# Generated training/testing datasets (not needed for runtime serving)
+*.csv
+share.zip

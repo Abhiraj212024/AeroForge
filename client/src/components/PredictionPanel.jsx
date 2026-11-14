@@ -1,24 +1,77 @@
-import React, { useState } from 'react';
-import { predictAerodynamics } from '../api/aeroForge.js';
+import React, { useState, useEffect } from 'react';
+import { predictAerodynamics, predictPolarSweep } from '../api/aeroForge.js';
 
-export function PredictionPanel({ parameters }) {
-  const [loading, setLoading] = useState(false);
+export function PredictionPanel({
+  parameters,
+  apiEndpoint,
+  onEndpointChange,
+  selectedModelVersion,
+  onModelVersionChange,
+  availableModels = [],
+  onPolarSweepComplete,
+  isApiConnected,
+  isSweepLoading = false,
+  isSweepSynced = false,
+  onRunSweep,
+}) {
+  const [loadingPredict, setLoadingPredict] = useState(false);
+  const [loadingSweep, setLoadingSweep] = useState(false);
   const [prediction, setPrediction] = useState(null);
-  const [apiEndpoint, setApiEndpoint] = useState('http://localhost:8000');
   const [showConfig, setShowConfig] = useState(false);
   const [showPayload, setShowPayload] = useState(false);
 
+  const modelsList = Array.isArray(availableModels) ? availableModels : [];
+
+  // Auto-predict initial baseline on first load
+  useEffect(() => {
+    let isMounted = true;
+    predictAerodynamics(parameters, {
+      apiBase: apiEndpoint,
+      version: selectedModelVersion,
+    }).then((res) => {
+      if (isMounted) setPrediction(res);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const handlePredict = async () => {
-    setLoading(true);
+    setLoadingPredict(true);
     try {
-      const res = await predictAerodynamics(parameters, apiEndpoint);
+      const res = await predictAerodynamics(parameters, {
+        apiBase: apiEndpoint,
+        version: selectedModelVersion,
+      });
       setPrediction(res);
     } catch (err) {
       setPrediction({
         error: err.message,
       });
     } finally {
-      setLoading(false);
+      setLoadingPredict(false);
+    }
+  };
+
+  const handleRunPolarSweep = async () => {
+    if (onRunSweep) {
+      onRunSweep();
+      return;
+    }
+    setLoadingSweep(true);
+    try {
+      const sweepRes = await predictPolarSweep(
+        parameters,
+        { alpha_min: -4.0, alpha_max: 16.0, alpha_step: 1.0 },
+        { apiBase: apiEndpoint, version: selectedModelVersion }
+      );
+      if (onPolarSweepComplete) {
+        onPolarSweepComplete(sweepRes);
+      }
+    } catch (err) {
+      console.error('Sweep failed:', err);
+    } finally {
+      setLoadingSweep(false);
     }
   };
 
@@ -37,6 +90,13 @@ export function PredictionPanel({ parameters }) {
       ? (prediction.cl / prediction.cd).toFixed(2)
       : null;
 
+  // Active model metadata
+  const activeModelMeta = modelsList.find(
+    (m) =>
+      m.version === selectedModelVersion ||
+      (selectedModelVersion === 'champion' && m.is_champion)
+  );
+
   return (
     <div className="prediction-panel-card">
       <div className="panel-header">
@@ -46,14 +106,19 @@ export function PredictionPanel({ parameters }) {
             FastAPI ML Inference ({'AR, λ, θt, α, m, p, t'} → {'CL, CD'})
           </p>
         </div>
-        <button
-          type="button"
-          className="endpoint-toggle-btn"
-          onClick={() => setShowConfig(!showConfig)}
-          title="Configure API Endpoint"
-        >
-          ⚙ Endpoint
-        </button>
+        <div className="header-status-group">
+          <span className={`status-pill ${isApiConnected ? 'online' : 'offline'}`}>
+            {isApiConnected ? '● ML Online' : '○ Offline Mode'}
+          </span>
+          <button
+            type="button"
+            className="endpoint-toggle-btn"
+            onClick={() => setShowConfig(!showConfig)}
+            title="Configure API Endpoint"
+          >
+            ⚙ Endpoint
+          </button>
+        </div>
       </div>
 
       {showConfig && (
@@ -63,29 +128,81 @@ export function PredictionPanel({ parameters }) {
             type="text"
             className="endpoint-input"
             value={apiEndpoint}
-            onChange={(e) => setApiEndpoint(e.target.value)}
+            onChange={(e) => onEndpointChange(e.target.value)}
             placeholder="http://localhost:8000"
           />
           <small className="config-hint">
-            FastAPI endpoint receiving POST <code>/predict</code>
+            FastAPI server hosting <code>POST /predict</code> &amp; <code>GET /models</code>
           </small>
         </div>
       )}
 
-      {/* Main Predict Action */}
+      {/* Model Version Selector */}
+      <div className="model-selector-row">
+        <label className="model-select-label" htmlFor="model-version-select">
+          Model Version:
+        </label>
+        <select
+          id="model-version-select"
+          className="model-select-dropdown"
+          value={selectedModelVersion}
+          onChange={(e) => onModelVersionChange(e.target.value)}
+        >
+          <option value="champion">champion (Auto Best Model)</option>
+          {modelsList.map((m) => (
+            <option key={m.version} value={String(m.version)}>
+              v{m.version} {m.aliases?.length ? `[${m.aliases.join(', ')}]` : ''} — R² CL:{' '}
+              {m.test_metrics?.C_L_R2 ?? '—'}
+            </option>
+          ))}
+          <option value="previous">previous (Rollback Challenger)</option>
+        </select>
+      </div>
+
+      {activeModelMeta && (
+        <div className="model-metrics-hint">
+          <span>
+            Training data: <strong>{activeModelMeta.n_train_rows} rows</strong>
+          </span>
+          <span>
+            R² Test: CL <strong>{activeModelMeta.test_metrics?.C_L_R2}</strong> | CD{' '}
+            <strong>{activeModelMeta.test_metrics?.C_D_R2}</strong>
+          </span>
+        </div>
+      )}
+
+      {/* Main Action Buttons */}
       <div className="predict-action-row">
         <button
           type="button"
-          className={`predict-btn ${loading ? 'loading' : ''}`}
+          className={`predict-btn ${loadingPredict ? 'loading' : ''}`}
           onClick={handlePredict}
-          disabled={loading}
+          disabled={loadingPredict}
         >
-          {loading ? (
+          {loadingPredict ? (
             <span className="spinner-label">
               <span className="btn-spinner"></span> Running Inference...
             </span>
           ) : (
             '⚡ Predict Aerodynamics (CL / CD)'
+          )}
+        </button>
+
+        <button
+          type="button"
+          className={`sweep-btn ${loadingSweep || isSweepLoading ? 'loading' : ''}`}
+          onClick={handleRunPolarSweep}
+          disabled={loadingSweep || isSweepLoading}
+          title="Compute complete aerodynamic polar curves across alpha = -4° to +16°"
+        >
+          {loadingSweep || isSweepLoading ? (
+            <span className="spinner-label">
+              <span className="btn-spinner"></span> Generating Polar...
+            </span>
+          ) : isSweepSynced ? (
+            '✓ Polar Sweep Up-to-Date'
+          ) : (
+            '📈 Compute Polar Sweep (-4° to 16°)'
           )}
         </button>
       </div>
@@ -137,7 +254,11 @@ export function PredictionPanel({ parameters }) {
                   <strong>Model:</strong> {prediction.model_version}
                 </span>
                 <span>
-                  <strong>Status:</strong> {prediction.isFallback ? 'Analytical Baseline' : 'ML Model Verified'}
+                  <strong>Latency:</strong> {prediction.latencyMs ? `${prediction.latencyMs}ms` : 'local'}
+                </span>
+                <span>
+                  <strong>Status:</strong>{' '}
+                  {prediction.isFallback ? 'Analytical Baseline' : 'ML Model Verified'}
                 </span>
               </div>
             </>

@@ -1,0 +1,40 @@
+artifact_path: file:///Users/abhirajraje/Documents/AeroForge/mlflow_dir/artifacts/models/m-f113f8e65f1c4c64a83dd004cf35424f/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.11.17
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-f113f8e65f1c4c64a83dd004cf35424f
+model_size_bytes: 356838
+model_uuid: m-f113f8e65f1c4c64a83dd004cf35424f
+prompts: null
+run_id: cdb8d92132614410a27aae85358126ac
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "aspect_ratio", "required": true}, {"type":
+    "double", "name": "taper_ratio", "required": true}, {"type": "double", "name":
+    "twist_tip_deg", "required": true}, {"type": "double", "name": "angle_of_attack",
+    "required": true}, {"type": "long", "name": "naca_m", "required": true}, {"type":
+    "long", "name": "naca_p", "required": true}, {"type": "long", "name": "naca_t",
+    "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+    2]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-11-14 06:30:16.817005'
