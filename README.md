@@ -1,6 +1,6 @@
 # AeroForge — Parametric Aerodynamic Modeling & 3D Wing Performance Prediction
 
-AeroForge is an end-to-end framework and interactive engineering studio for parametric aerodynamic modeling, 3D wing planform generation, and machine learning surrogate performance prediction ($C_L, C_D, L/D$).
+AeroForge is an end-to-end framework and interactive engineering studio for parametric aerodynamic modeling, 3D wing planform generation, and machine learning surrogate performance prediction ($C_L, C_D, L/D$) at a free stream velocity of 20 m/s for a family of STOL wings (wing area 4 m<sup>2</sup>).
 
 ---
 
@@ -12,7 +12,7 @@ AeroForge is an end-to-end framework and interactive engineering studio for para
 
 2. **Full Aerodynamic Performance Prediction**:
    - **Single-Point Inference**: Real-time evaluation of Lift Coefficient ($C_L$), Drag Coefficient ($C_D$), and Aerodynamic Efficiency ($L/D$).
-   - **Aerodynamic Polar Sweep**: Automated angle-of-attack sweeps ($\alpha \in [-4^\circ, +16^\circ]$) returning complete lift curves $C_L(\alpha)$, drag polars $C_L - C_D$, and efficiency curves $L/D(\alpha)$, identifying $C_{L,max}$, stall $\alpha$, minimum drag $C_{D,min}$, lift slope $C_{L_\alpha}$, and zero-lift angle $\alpha_{0L}$.
+   - **Aerodynamic Polar Sweep**: Automated angle-of-attack sweeps ($\alpha \in [0^\circ, +15^\circ]$) returning complete lift curves $C_L(\alpha)$, drag polars $C_L - C_D$, and efficiency curves $L/D(\alpha)$, identifying $C_{L,max}$, stall $\alpha$, minimum drag $C_{D,min}$, lift slope $C_{L_\alpha}$, and zero-lift angle $\alpha_{0L}$.
    - **Parameter Normalization**: Transparently accepts both physical fractional NACA inputs ($m=0.02, p=0.40, t=0.12$) and integer digit conventions ($m=2, p=4, t=12$).
 
 3. **3D Wing Planform & CAD Synthesis**:
