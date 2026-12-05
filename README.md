@@ -151,12 +151,12 @@ Response:
 
 | Parameter | Symbol | Description | Valid Range |
 |---|---|---|---|
-| `aspect_ratio` | $AR$ | Wing aspect ratio $b^2 / S$ | $1.0 - 20.0$ |
-| `taper_ratio` | $\lambda$ | Tip chord / root chord ($c_t / c_r$) | $0.1 - 1.0$ |
-| `twist_tip_deg` | $\theta_t$ | Geometric tip twist (washout) in degrees | $-10^\circ - +10^\circ$ |
-| `angle_of_attack` | $\alpha$ | Freestream angle of attack in degrees | $-15^\circ - +25^\circ$ |
-| `naca_m` | $m$ | Maximum camber (fraction or digit 0-6) | $0.0 - 0.095$ |
-| `naca_p` | $p$ | Location of max camber (fraction or digit 2-7) | $0.05 - 0.90$ |
-| `naca_t` | $t$ | Maximum thickness (fraction or percent 9-24) | $0.01 - 0.35$ |
+| `aspect_ratio` | $AR$ | Wing aspect ratio $b^2 / S$ | $5.0 - 10.0$ |
+| `taper_ratio` | $\lambda$ | Tip chord / root chord ($c_t / c_r$) | $0.4 - 1.0$ |
+| `twist_tip_deg` | $\theta_t$ | Geometric tip twist (washout) in degrees | $-5^\circ - 0^\circ$ |
+| `angle_of_attack` | $\alpha$ | Freestream angle of attack in degrees | $0^\circ - +15^\circ$ |
+| `naca_m` | $m$ | Maximum camber (fraction or digit 0-6) | $0 - 6$ |
+| `naca_p` | $p$ | Location of max camber (fraction or digit 2-7) | $2 - 7$ |
+| `naca_t` | $t$ | Maximum thickness (fraction or percent 9-24) | $9 - 24$ |
 
 Targets: $C_L$ (Lift Coefficient), $C_D$ (Drag Coefficient).
