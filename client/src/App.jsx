@@ -182,7 +182,7 @@ function App() {
               <span className="brand-badge">Aerodynamic Studio</span>
             </div>
             <p className="brand-subtitle">
-              End-to-End Parametric Aerodynamic Modeling, 3D Wing Planform &amp; ML Performance Prediction
+              End-to-End Parametric Aerodynamic Modeling, 3D Wing Planform &amp; ML Performance Prediction (C<sub>L</sub> and C<sub>D</sub> values only for 20m/s wind speed)
             </p>
           </div>
         </div>
