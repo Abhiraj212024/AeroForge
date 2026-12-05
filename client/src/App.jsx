@@ -111,7 +111,7 @@ function App() {
     try {
       const sweepRes = await predictPolarSweep(
         paramsToUse,
-        { alpha_min: -4.0, alpha_max: 16.0, alpha_step: 1.0 },
+        { alpha_min: 0, alpha_max: 15.0, alpha_step: 1.0 },
         { apiBase: apiEndpoint, version: selectedModelVersion }
       );
       const designation = `${Math.round(paramsToUse.naca_m * 100)}${Math.round(paramsToUse.naca_p * 10)}${Math.round(paramsToUse.naca_t * 100).toString().padStart(2, '0')}`;
